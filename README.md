@@ -1,277 +1,81 @@
-# 🔐 Gatewise
+# Gatewise Community Edition
 
-**Unified Access Layer for Modern Infrastructure**
+**Unified Access Layer for Kubernetes**
 
-Gatewise is an Open Source (Open Core) platform for centralized access and security management across Kubernetes, Kafka, and Kong. Define policies once, enforce everywhere.
+Gatewise is an Open Source platform for centralized access and security management for Kubernetes clusters.
 
-![Version](https://img.shields.io/badge/version-0.3.0--alpha-blue)
-![License](https://img.shields.io/badge/license-MIT-green)
-![Go](https://img.shields.io/badge/Go-1.21+-00ADD8?logo=go)
-![React](https://img.shields.io/badge/React-18+-61DAFB?logo=react)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![Go Version](https://img.shields.io/badge/Go-1.23+-00ADD8?logo=go)](https://golang.org/)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
 ---
 
-## ✨ Features
+## ✨ Community Features
 
-### 🎯 Core Features (Community Edition)
-- **Unified Policy Management**: Define access policies in YAML
 - **Kubernetes Orchestration**: Namespaces, RBAC, Resource Quotas
-- **Multi-Connector Architecture**: Kubernetes, Kafka, Kong
+- **Policy as Code**: Define access policies in YAML
+- **GitOps Ready**: Kubernetes Operator with CRD support
 - **REST API & CLI**: Full-featured API and command-line interface
+- **Prometheus Metrics**: Built-in observability
 - **Audit Logs**: Complete audit trail of all operations
-- **Dashboard**: Beautiful React-based web interface
+- **Dashboard**: React-based web interface
 
-### 🚀 Advanced Features (Enterprise Edition)
-- **Self-Healing (Anti-Drift)**: Automatic detection and correction of manual changes
-- **Just-In-Time (JIT) Access**: Temporary, self-expiring access grants
-- **Real-time Updates**: WebSocket-based live dashboard updates
-- **Kafka & Kong Connectors**: Advanced integration with Kafka topics/ACLs and Kong Gateway
-- **BYOI Support**: Bring Your Own Infrastructure model
+## 🚀 Enterprise Features
 
----
+Upgrade to [Gatewise Enterprise](https://gatewise.io/enterprise) for:
 
-## 🏗️ Architecture
+- 🎯 **Multi-Cluster Management**: Manage multiple Kubernetes clusters
+- 📊 **Advanced Connectors**: Kafka Topics/ACLs, Kong Gateway Routes
+- 🔐 **Just-In-Time Access**: Temporary, self-expiring access grants
+- 🛡️ **Self-Healing**: Automatic drift detection and correction
+- 🏢 **SSO/SAML**: Enterprise authentication
+- 📞 **Priority Support**: 24/7 enterprise support
 
-```
-┌─────────────────────────────────────────────────┐
-│           Gatewise Control Plane                │
-│  ┌──────────────┐         ┌─────────────────┐  │
-│  │  Dashboard   │◄────────┤   REST API      │  │
-│  │   (React)    │         │  (Go + Python)  │  │
-│  └──────────────┘         └─────────────────┘  │
-│         ▲                         │             │
-│         │ WebSocket               │             │
-│         └─────────────────────────┘             │
-└─────────────────────────────────────────────────┘
-                    │
-        ┌───────────┼───────────┐
-        ▼           ▼           ▼
-   Kubernetes     Kafka       Kong
-   (Namespaces)  (Topics)   (Routes)
-```
+[Contact Sales](https://gatewise.io/contact)
 
 ---
 
-## 🚀 Quick Start
+## 📦 Quick Start
 
 ### Prerequisites
-- **Go** 1.21+
-- **Node.js** 18+ & Yarn
-- **Python** 3.9+
-- **PostgreSQL** (for production) or **MongoDB** (for dev)
+
+- Go 1.23+
+- Kubernetes cluster
+- PostgreSQL or MongoDB
 
 ### Installation
 
-#### 1. Clone the repository
-```bash
-git clone https://github.com/yourusername/gatewise.git
-cd gatewise
-```
-
-#### 2. Build the Go backend
-```bash
-cd gatewise
-go mod tidy
-go build -o bin/gatewise-server ./cmd/gatewise-server
-go build -o bin/gatewise-cli ./cmd/gatewise-cli
-```
-
-#### 3. Install Python dependencies
-```bash
-cd ../backend
-pip install -r requirements.txt
-```
-
-#### 4. Install frontend dependencies
-```bash
-cd ../frontend
-yarn install
-```
-
-#### 5. Configure environment variables
-```bash
-# backend/.env
-MONGO_URL="mongodb://localhost:27017"
-DB_NAME="gatewise"
-CORS_ORIGINS="*"
-
-# frontend/.env
-REACT_APP_BACKEND_URL=http://localhost:8001
-```
-
-#### 6. Start services
-```bash
-# Terminal 1: Start backend
-cd backend
-python server.py
-
-# Terminal 2: Start frontend
-cd frontend
-yarn start
-```
-
-#### 7. Access the dashboard
-Open http://localhost:3000 in your browser
-
----
-
-## 📖 Usage
-
-### Define a Policy (YAML)
-
-Create a policy file `my-policy.yaml`:
-
-```yaml
-apiVersion: gatewise.io/v1
-kind: Policy
-metadata:
-  name: my-team-access
-spec:
-  team: marketing
-  kubernetes:
-    namespaces:
-      - name: marketing-prod
-        quotas:
-          cpu: "4"
-          memory: "8Gi"
-    rbac:
-      - role: admin
-        subjects:
-          - kind: User
-            name: alice@example.com
-  kafka:
-    topics:
-      - name: marketing-events
-        partitions: 3
-        replication: 2
-    acls:
-      - principal: User:alice
-        operations: [Read, Write]
-  kong:
-    routes:
-      - name: marketing-api
-        service: marketing-service
-        paths: [/api/v1/marketing]
-```
-
-### Apply a Policy
-
-#### Via CLI
-```bash
-./gatewise/bin/gatewise-cli policy apply -f my-policy.yaml
-```
-
-#### Via API
-```bash
-curl -X POST http://localhost:8001/api/policies \
-  -H "Content-Type: application/json" \
-  -d '{"yaml": "..."}'
-```
-
-#### Via Dashboard
-1. Navigate to **Policies** page
-2. Click **"+ New Policy"**
-3. Paste your YAML
-4. Click **"Validate"** then **"Create"**
-
----
-
-## 🎯 JIT Access (Enterprise)
-
-Request temporary access:
+#### Via Helm
 
 ```bash
-curl -X POST http://localhost:8001/api/jit/request \
-  -H "Content-Type: application/json" \
-  -d '{
-    "policyName": "my-team-access",
-    "grantee": "bob@example.com",
-    "duration": "2h",
-    "reason": "Incident response"
-  }'
+helm repo add gatewise https://gatewise-io.github.io/gatewise-helm
+helm install gatewise gatewise/gatewise
+```
+
+#### Via Binary
+
+```bash
+# Download latest release
+wget https://github.com/gatewise-io/gatewise/releases/latest/download/gatewise-linux-amd64
+
+# Run the server
+./gatewise-linux-amd64 server --db-url "postgresql://..."
 ```
 
 ---
 
-## 🛡️ Self-Healing (Enterprise)
+## 📖 Documentation
 
-Enable automatic drift detection:
-
-```bash
-# Simulate drift
-curl -X POST http://localhost:8001/api/drift/simulate
-
-# View detected drifts
-curl http://localhost:8001/api/drift
-
-# Repair specific drift
-curl -X POST http://localhost:8001/api/drift/{drift-id}/repair
-
-# Repair all drifts
-curl -X POST http://localhost:8001/api/drift/repair-all
-```
-
----
-
-## 📦 Deployment
-
-### Using Helm (Recommended)
-
-```bash
-cd gatewise/helm/gatewise
-
-# Community edition
-helm install gatewise . \
-  --set license.tier=community
-
-# Enterprise edition
-helm install gatewise . \
-  --set license.tier=enterprise \
-  --set license.key=ENT-YOUR-LICENSE-KEY
-```
-
-### Using Docker Compose
-
-```bash
-docker-compose up -d
-```
-
----
-
-## 🔑 License Tiers
-
-| Feature | Community | Enterprise |
-|---------|-----------|------------|
-| Kubernetes Basic RBAC | ✅ | ✅ |
-| Kubernetes Namespaces | ✅ | ✅ |
-| Kubernetes Quotas | ✅ | ✅ |
-| Policy Parsing | ✅ | ✅ |
-| Audit Logs | ✅ | ✅ |
-| Kafka Topics & ACLs | ❌ | ✅ |
-| Kong Routes & Services | ❌ | ✅ |
-| Self-Healing (Anti-Drift) | ❌ | ✅ |
-| JIT Access | ❌ | ✅ |
-| WebSocket Real-time | ✅ | ✅ |
-
-To upgrade to Enterprise, add your license key in **Settings** or via API:
-
-```bash
-curl -X POST http://localhost:8001/api/license \
-  -H "Content-Type: application/json" \
-  -d '{"key": "ENT-YOUR-LICENSE-KEY"}'
-```
+- [Getting Started](https://docs.gatewise.io/getting-started)
+- [API Reference](https://docs.gatewise.io/api)
+- [GitOps Guide](GITOPS.md)
+- [Monitoring](MONITORING.md)
 
 ---
 
 ## 🤝 Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add amazing feature'`)
-4. Push to the branch (`git push origin feature/amazing-feature`)
-5. Open a Pull Request
+We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ---
 
@@ -279,25 +83,17 @@ We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guid
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
+**Enterprise features** are proprietary and require a commercial license.
+
 ---
 
 ## 🔗 Links
 
-- **Documentation**: [docs.gatewise.io](https://docs.gatewise.io) *(coming soon)*
-- **Issues**: [GitHub Issues](https://github.com/yourusername/gatewise/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/yourusername/gatewise/discussions)
+- **Website**: [gatewise.io](https://gatewise.io)
+- **Documentation**: [docs.gatewise.io](https://docs.gatewise.io)
+- **Helm Charts**: [gatewise-io/gatewise-helm](https://github.com/gatewise-io/gatewise-helm)
+- **Enterprise**: [Contact Sales](https://gatewise.io/contact)
 
 ---
 
-## 🙏 Acknowledgments
-
-Built with ❤️ using:
-- [Go](https://golang.org/)
-- [React](https://reactjs.org/)
-- [FastAPI](https://fastapi.tiangolo.com/)
-- [Kubernetes Client-Go](https://github.com/kubernetes/client-go)
-- [Sarama (Kafka)](https://github.com/IBM/sarama)
-
----
-
-**Made with [Emergent](https://emergent.sh)**
+**Made with ❤️ by the Gatewise team**

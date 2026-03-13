@@ -1,95 +1,91 @@
-# See https://help.github.com/articles/ignoring-files/ for more about ignoring files.
+# Gatewise Community Edition gitignore
 
-# IDE and editors
-.idea/
+# Binaries
+*.exe
+*.exe~
+*.dll
+*.so
+*.dylib
+gatewise-server
+gatewise-cli
+gatewise-operator
+bin/
+
+# Test binary, built with `go test -c`
+*.test
+
+# Output of the go coverage tool
+*.out
+coverage.txt
+
+# Go workspace file
+go.work
+
+# Dependency directories
+vendor/
+
+# IDE
 .vscode/
+.idea/
+*.swp
+*.swo
+*~
 
-# Dependencies
-node_modules/
-/node_modules
-/.pnp
-.pnp.js
-.yarn/install-state.gz
-.yarn/*
-!.yarn/patches
-!.yarn/plugins
-!.yarn/releases
-!.yarn/versions
+# OS
+.DS_Store
+Thumbs.db
 
-# Testing
-/coverage
+# Environment files
+.env
+.env.local
+*.env
 
-# Next.js
-/.next/
-/out/
-next-env.d.ts
-*.tsbuildinfo
+# Database
+*.db
+*.sqlite
 
-# Production builds
-/build
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+*.tmp
+
+# Build artifacts
 dist/
-dist
+build/
 
-# Environment files (comprehensive coverage)
-
-*token.json*
-*credentials.json*
-
-# Logs and debug files
+# Frontend
+node_modules/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
-.pnpm-debug.log*
-dump.rdb
+build/
+.pnp
+.pnp.js
 
-# System files
-.DS_Store
-*.pem
+# Testing
+test_reports/
+.nyc_output/
 
-# Python
-__pycache__/
-*pyc*
-venv/
-.venv/
+# Enterprise code (not in Community repo)
+enterprise/
+internal/connector/kafka.go
+internal/connector/kong.go
+internal/jit/
+internal/reconciler/drift.go
 
-# Development tools
-chainlit.md
-.chainlit
-.ipynb_checkpoints/
-.ac
+# Kubernetes
+*.kubeconfig
+kubeconfig
 
-# Deployment
-.vercel
+# Helm
+*.tgz
 
-# Data and databases
-agenthub/agents/youtube/db
+# Docker
+.dockerignore
 
-# Archive files and large assets
-**/*.zip
-**/*.tar.gz
-**/*.tar
-**/*.tgz
-*.pack
-*.deb
-*.dylib
-
-# Build caches
-.cache/
-
-# Mobile development
-android-sdk/ -e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
--e 
-# Environment files
-*.env
-*.env.*
+# CI/CD
+.gitlab-ci.yml
