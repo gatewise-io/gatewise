@@ -11,7 +11,6 @@ import (
         "github.com/gatewise/gatewise/internal/metrics"
         "github.com/gatewise/gatewise/internal/policy"
         "github.com/gatewise/gatewise/internal/reconciler"
-        "github.com/gatewise/gatewise/internal/simulator"
         "github.com/gatewise/gatewise/internal/store"
         "github.com/gatewise/gatewise/pkg/license"
         "github.com/gatewise/gatewise/pkg/models"
@@ -572,133 +571,7 @@ func (s *Server) setLicense(c *gin.Context) {
         }
 
 
-// simulatePolicy simulates a new policy without applying it
-func (s *Server) simulatePolicy(c *gin.Context) {
-        var req struct {
-                YAML   string         `json:"yaml"`
-                Policy *models.Policy `json:"policy"`
-        }
 
-        if err := c.ShouldBindJSON(&req); err != nil {
-                c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-                return
-        }
-
-        // Parse policy from YAML or use provided policy
-        var policy *models.Policy
-        var err error
-
-        if req.YAML != "" {
-                policy, err = s.parser.ParseYAML([]byte(req.YAML))
-                if err != nil {
-                        c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Failed to parse YAML: %v", err)})
-                        return
-                }
-        } else if req.Policy != nil {
-                policy = req.Policy
-        } else {
-                c.JSON(http.StatusBadRequest, gin.H{"error": "Either yaml or policy must be provided"})
-                return
-        }
-
-        // Validate policy
-        if err := s.validator.Validate(policy); err != nil {
-                c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Validation failed: %v", err)})
-                return
-        }
-
-        // Run simulation
-        result, err := s.simulator.Simulate(c.Request.Context(), policy)
-        if err != nil {
-                c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Simulation failed: %v", err)})
-                return
-        }
-
-        c.JSON(http.StatusOK, gin.H{
-                "simulation": result,
-                "summary": gin.H{
-                        "willCreate": len(result.WillCreate),
-                        "willModify": len(result.WillModify),
-                        "willDelete": len(result.WillDelete),
-                        "accessGrants": len(result.AccessGrants),
-                        "accessRevoke": len(result.AccessRevoke),
-                        "warnings": len(result.Warnings),
-                        "errors": len(result.Errors),
-                },
-        })
-}
-
-// simulatePolicyUpdate simulates updating an existing policy
-func (s *Server) simulatePolicyUpdate(c *gin.Context) {
-        name := c.Param("name")
-
-        var req struct {
-                YAML   string         `json:"yaml"`
-                Policy *models.Policy `json:"policy"`
-        }
-
-        if err := c.ShouldBindJSON(&req); err != nil {
-                c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
-                return
-        }
-
-        // Get existing policy
-        oldPolicy, err := s.store.GetPolicy(c.Request.Context(), name)
-        if err != nil {
-                c.JSON(http.StatusNotFound, gin.H{"error": "Policy not found"})
-                return
-        }
-
-        // Parse new policy
-        var newPolicy *models.Policy
-
-        if req.YAML != "" {
-                newPolicy, err = s.parser.ParseYAML([]byte(req.YAML))
-                if err != nil {
-                        c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Failed to parse YAML: %v", err)})
-                        return
-                }
-        } else if req.Policy != nil {
-                newPolicy = req.Policy
-        } else {
-                c.JSON(http.StatusBadRequest, gin.H{"error": "Either yaml or policy must be provided"})
-                return
-        }
-
-        // Validate new policy
-        if err := s.validator.Validate(newPolicy); err != nil {
-                c.JSON(http.StatusBadRequest, gin.H{"error": fmt.Sprintf("Validation failed: %v", err)})
-                return
-        }
-
-        // Compare policies
-        result, err := s.simulator.ComparePolicies(c.Request.Context(), oldPolicy, newPolicy)
-        if err != nil {
-                c.JSON(http.StatusInternalServerError, gin.H{"error": fmt.Sprintf("Comparison failed: %v", err)})
-                return
-        }
-
-        c.JSON(http.StatusOK, gin.H{
-                "simulation": result,
-                "oldPolicy": gin.H{
-                        "name": oldPolicy.Metadata.Name,
-                        "team": oldPolicy.Spec.Team,
-                },
-                "newPolicy": gin.H{
-                        "name": newPolicy.Metadata.Name,
-                        "team": newPolicy.Spec.Team,
-                },
-                "summary": gin.H{
-                        "willCreate": len(result.WillCreate),
-                        "willModify": len(result.WillModify),
-                        "willDelete": len(result.WillDelete),
-                        "accessGrants": len(result.AccessGrants),
-                        "accessRevoke": len(result.AccessRevoke),
-                        "warnings": len(result.Warnings),
-                        "errors": len(result.Errors),
-                },
-        })
-}
 
 
         if err := s.licenseMgr.SetLicenseKey(req.Key); err != nil {
