@@ -77,15 +77,36 @@ internal/connector/kong.go
 internal/jit/
 internal/reconciler/drift.go
 
-# Kubernetes
-*.kubeconfig
-kubeconfig
-
-# Helm
-*.tgz
-
-# Docker
-.dockerignore
-
-# CI/CD
-.gitlab-ci.yml
+# Mobile development
+android-sdk/ -e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
+-e 
+# Environment files
+*.env
+*.env.*
